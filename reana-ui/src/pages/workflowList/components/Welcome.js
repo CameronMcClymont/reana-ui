@@ -12,6 +12,7 @@ import { useSelector } from "react-redux";
 import { Container, Icon } from "semantic-ui-react";
 
 import { getConfig } from "~/selectors";
+import { getDocsPageURL } from "~/util";
 import { CodeSnippet, Title } from "~/components";
 import { api } from "~/config";
 
@@ -30,8 +31,14 @@ function WelcomeMsg() {
   const config = useSelector(getConfig);
   return (
     <div>
-      <WelcomeRegular />
+      {config.clientPyvenv ? <WelcomeCERN /> : <WelcomeRegular />}
       <p>and come back to this web page once launched!</p>
+      {config.clientPyvenv && (
+        <p>
+          Alternatively, to use REANA from your own computer, please{" "}
+          <InstallClient />.
+        </p>
+      )}
       <p>
         For more information about REANA, please see{" "}
         <a href={config.docsURL}>docs.reana.io</a>
@@ -49,25 +56,54 @@ function WelcomeMsg() {
   );
 }
 
+function InstallClient() {
+  const config = useSelector(getConfig);
+  const installationURL = getDocsPageURL(
+    config.docsURL,
+    "getting-started/installation/",
+  );
+  return installationURL ? (
+    <a href={installationURL}>install the REANA client</a>
+  ) : (
+    "install the REANA client"
+  );
+}
+
+function WelcomeCERN() {
+  const config = useSelector(getConfig);
+  return (
+    <>
+      <p>
+        It seems that you are using REANA for the first time. Would you like to
+        try out a small example? Please log in to LXPLUS and launch:
+      </p>
+      <CodeSnippet reveal>
+        <div>ssh lxplus.cern.ch</div>
+        <div>source {config.clientPyvenv}</div>
+        <div>reana-client-go login --headless --server {api}</div>
+        <div>git clone https://github.com/reanahub/reana-demo-root6-roofit</div>
+        <div>cd reana-demo-root6-roofit</div>
+        <div>reana-client-go run -w root6-roofit</div>
+      </CodeSnippet>
+    </>
+  );
+}
+
 function WelcomeRegular() {
   return (
     <>
       <p>
         It seems that you are using REANA for the first time. Would you like to
-        try out a small example? Please proceed as follows:
+        try out a small example? First, <InstallClient />, then proceed as
+        follows:
       </p>
       <CodeSnippet reveal>
-        <div># create new virtual environment</div>
-        <div>virtualenv ~/.virtualenvs/reana</div>
-        <div>source ~/.virtualenvs/reana/bin/activate</div>
-        <div># install reana-client</div>
-        <div>pip install reana-client</div>
         <div># authenticate with the REANA server</div>
-        <div>reana-client login --server {api}</div>
+        <div>reana-client-go login --server {api}</div>
         <div># clone and run a simple analysis example</div>
         <div>git clone https://github.com/reanahub/reana-demo-root6-roofit</div>
         <div>cd reana-demo-root6-roofit</div>
-        <div>reana-client run -w root6-roofit</div>
+        <div>reana-client-go run -w root6-roofit</div>
       </CodeSnippet>
     </>
   );
